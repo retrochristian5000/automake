@@ -43,6 +43,22 @@ rm -rf autom4te*.cache
 # $PYTHON is supposed to be properly set in ACTION-IF-TRUE.
 cat > mypy.m4 << 'END'
 AM_PATH_PYTHON([0.0], [$PYTHON -c 'print("%u:%u" % (1-1, 2**0))' > py.out])
+# Large minor and micro numbers must not carry into higher components.
+AM_PYTHON_CHECK_VERSION([$PYTHON], [0.65536.0], [:],
+  [AC_MSG_ERROR([large minor version carried into major])])
+AM_PYTHON_CHECK_VERSION([$PYTHON], [0.0.16777216], [:],
+  [AC_MSG_ERROR([large micro version carried into major])])
+# Keep the legacy fourth-byte convention, but reject invalid fields.
+AM_PYTHON_CHECK_VERSION([$PYTHON], [0.0.0.255], [:],
+  [AC_MSG_ERROR([valid release byte rejected])])
+AM_PYTHON_CHECK_VERSION([$PYTHON], [0.0.0.256],
+  [AC_MSG_ERROR([oversized release byte accepted])], [:])
+AM_PYTHON_CHECK_VERSION([$PYTHON], [0.0.0.0.0],
+  [AC_MSG_ERROR([extra version field accepted])], [:])
+AM_PYTHON_CHECK_VERSION([$PYTHON], [0.-1.0],
+  [AC_MSG_ERROR([negative version field accepted])], [:])
+AM_PYTHON_CHECK_VERSION([$PYTHON], [9999.9],
+  [AC_MSG_ERROR([future version accepted])], [:])
 END
 
 # The "--force" option here is truly needed to avoid potential timestamp
