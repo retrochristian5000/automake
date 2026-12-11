@@ -212,6 +212,10 @@ if [ -n "${WHP_AUTOMAKE_TEST_LIBTOOLIZE:-}" ]; then
         error 'aclocal Libtool macro discovery failed'
 fi
 
+/bin/sh "$work/source/contrib/variable-transfer-smoke.sh" \
+    "$prefix/bin/automake" "$prefix/bin/aclocal" "$autoconf" "$make" ||
+    error 'Makefile variable transfer regression failed'
+
 printf 'PASS: macOS Automake bootstrap/build/check/install, API %s, %s\n' "$api" "$pin"
 if [ "${WHP_AUTOMAKE_KEEP_BUILD:-0}" = 1 ]; then
     printf 'Retained isolated build at %s\n' "$work"

@@ -15,6 +15,7 @@ on:
       - contrib/macos-build-smoke.sh
       - contrib/aclocal-force-smoke.sh
       - contrib/aclocal-libtool-search-smoke.sh
+      - contrib/variable-transfer-smoke.sh
       - .github/workflows/macos-automake.yml
   pull_request:
     paths:
@@ -29,6 +30,7 @@ on:
       - contrib/macos-build-smoke.sh
       - contrib/aclocal-force-smoke.sh
       - contrib/aclocal-libtool-search-smoke.sh
+      - contrib/variable-transfer-smoke.sh
       - .github/workflows/macos-automake.yml
   workflow_dispatch:
 

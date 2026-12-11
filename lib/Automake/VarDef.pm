@@ -187,7 +187,8 @@ sub append ($$$)
   # output on multiple lines.
   $val =~ s/ ?(^|[^\\])#.*/$1/;
   # Insert a separator, if required.
-  $val .= ' ' if $val;
+  # A literal zero is a nonempty Makefile value, despite Perl truthiness.
+  $val .= ' ' if length ($val);
   $self->{'value'} = $val . $value;
   # Turn ASIS appended variables into PRETTY variables.  This is to
   # cope with 'make' implementation that cannot read very long lines.
