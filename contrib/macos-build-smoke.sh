@@ -203,6 +203,9 @@ versioned_acdir="$prefix/share/aclocal-$api"
 [ -f "$versioned_acdir/strip.m4" ] ||
     error "installed versioned Automake macros are missing: $versioned_acdir"
 
+/bin/sh "$work/source/contrib/aclocal-force-smoke.sh" "$prefix/bin/aclocal" "$autom4te" ||
+    error 'aclocal forced trace regeneration failed'
+
 printf 'PASS: macOS Automake bootstrap/build/check/install, API %s, %s\n' "$api" "$pin"
 if [ "${WHP_AUTOMAKE_KEEP_BUILD:-0}" = 1 ]; then
     printf 'Retained isolated build at %s\n' "$work"

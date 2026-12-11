@@ -769,6 +769,9 @@ sub trace_used_macros ()
 
   my $traces = ($ENV{AUTOM4TE} || '@am_AUTOM4TE@');
   $traces .= " --language Autoconf-without-aclocal-m4 ";
+  # A forced aclocal regeneration must refresh macro traces too, not
+  # simply rewrite aclocal.m4 using potentially stale cached traces.
+  $traces .= " --force " if $force_output;
 
   # Support AC_CONFIG_MACRO_DIRS also with older autoconf.
   # Note that we can't use '$ac_config_macro_dirs_fallback' here, because
