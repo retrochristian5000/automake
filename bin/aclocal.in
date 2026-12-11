@@ -756,6 +756,14 @@ sub strip_redundant_includes (%)
   return %files;
 }
 
+# Quote file names used in the shell command for Autom4te.
+sub trace_shell_quote ($)
+{
+  my ($arg) = @_;
+  $arg =~ s/'/'"'"'/g;
+  return "'$arg'";
+}
+
 sub trace_used_macros ()
 {
   my %files = map { $map{$_} => 1 } keys %macro_seen;
@@ -768,6 +776,9 @@ sub trace_used_macros ()
   local $ENV{WARNINGS} = 'none';
 
   my $traces = ($ENV{AUTOM4TE} || '@am_AUTOM4TE@');
+  # Preserve the historical command-with-options form, but quote a literal
+  # executable pathname as one argument.
+  $traces = trace_shell_quote ($traces) if -f $traces && -x $traces;
   $traces .= " --language Autoconf-without-aclocal-m4 ";
   # A forced aclocal regeneration must refresh macro traces too, not
   # simply rewrite aclocal.m4 using potentially stale cached traces.
@@ -780,11 +791,11 @@ sub trace_used_macros ()
   # early.
   # FIXME: To be removed in Automake 2.0, once we can assume autoconf
   #        2.70 or later.
-  $traces .= "$automake_includes[0]/internal/ac-config-macro-dirs.m4 ";
+  $traces .= trace_shell_quote ("$automake_includes[0]/internal/ac-config-macro-dirs.m4") . " ";
 
   # All candidate files.
   $traces .= join (' ',
-		   (map { "'$_'" }
+		   (map { trace_shell_quote ($_) }
 		    (grep { exists $files{$_} } @file_order))) . " ";
 
   # All candidate macros.
@@ -808,7 +819,7 @@ sub trace_used_macros ()
 
   verb "running WARNINGS=$ENV{WARNINGS} $traces $configure_ac";
 
-  my $tracefh = new Automake::XFile ("$traces $configure_ac |");
+  my $tracefh = new Automake::XFile ("$traces " . trace_shell_quote ($configure_ac) . " |");
 
   @ac_config_macro_dirs = ();
 

@@ -206,6 +206,12 @@ versioned_acdir="$prefix/share/aclocal-$api"
 /bin/sh "$work/source/contrib/aclocal-force-smoke.sh" "$prefix/bin/aclocal" "$autom4te" ||
     error 'aclocal forced trace regeneration failed'
 
+if [ -n "${WHP_AUTOMAKE_TEST_LIBTOOLIZE:-}" ]; then
+    /bin/sh "$work/source/contrib/aclocal-libtool-search-smoke.sh" \
+        "$prefix/bin/aclocal" "$autoconf" "$autom4te" "$WHP_AUTOMAKE_TEST_LIBTOOLIZE" ||
+        error 'aclocal Libtool macro discovery failed'
+fi
+
 printf 'PASS: macOS Automake bootstrap/build/check/install, API %s, %s\n' "$api" "$pin"
 if [ "${WHP_AUTOMAKE_KEEP_BUILD:-0}" = 1 ]; then
     printf 'Retained isolated build at %s\n' "$work"

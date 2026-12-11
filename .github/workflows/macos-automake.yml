@@ -14,6 +14,7 @@ on:
       - t/**
       - contrib/macos-build-smoke.sh
       - contrib/aclocal-force-smoke.sh
+      - contrib/aclocal-libtool-search-smoke.sh
       - .github/workflows/macos-automake.yml
   pull_request:
     paths:
@@ -27,6 +28,7 @@ on:
       - t/**
       - contrib/macos-build-smoke.sh
       - contrib/aclocal-force-smoke.sh
+      - contrib/aclocal-libtool-search-smoke.sh
       - .github/workflows/macos-automake.yml
   workflow_dispatch:
 
@@ -54,7 +56,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          brew install autoconf m4 make texinfo
+          brew install autoconf m4 make texinfo libtool
           echo "GNU_AUTOCONF_DIR=$(brew --prefix autoconf)/bin" >> "$GITHUB_ENV"
           echo "GNU_M4_DIR=$(brew --prefix m4)/bin" >> "$GITHUB_ENV"
           echo "GNU_MAKE_DIR=$(brew --prefix make)/bin" >> "$GITHUB_ENV"
@@ -67,6 +69,7 @@ jobs:
           export WHP_AUTOMAKE_SEED_AUTOCONF="$GNU_AUTOCONF_DIR/autoconf"
           export WHP_AUTOMAKE_SEED_AUTOM4TE="$GNU_AUTOCONF_DIR/autom4te"
           export M4="$GNU_M4_DIR/m4"
+          export WHP_AUTOMAKE_TEST_LIBTOOLIZE="$(brew --prefix libtool)/bin/glibtoolize"
           echo "Running on $(uname -s) $(uname -m)"
           test "$(uname -m)" = "${{ matrix.arch }}"
           /bin/sh contrib/macos-build-smoke.sh
